@@ -1,0 +1,744 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bars</title>
+<meta name="claude:search" content="Documentation of Bars, an installation in which two browser address bars complete each other's sentences and a receipt printer prints every line. The page holds the artist statement, how the piece runs, photographs and video of the printed paper, and the program's code, set in a monospace type with lines staggered left and right like the printed receipt.">
+<style>
+:root{--ink:#1a1a1a;--soft:#9a9a9a;--rule:rgba(0,0,0,.16)}
+*{box-sizing:border-box}
+html{background:#fff}
+body{margin:0 auto;max-width:880px;padding:72px 28px 120px;color:var(--ink);
+ font:15px/26px "Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;-webkit-font-smoothing:antialiased}
+h1{font-size:64px;line-height:1;font-weight:400;margin:0 0 14px;letter-spacing:-1px}
+h2{font-size:12px;line-height:18px;font-weight:400;color:var(--soft);margin:112px 0 28px;display:flex;gap:16px;align-items:center}
+h2:after{content:"";flex:1;height:1px;background:var(--rule)}
+h3{font-size:13px;font-weight:400;margin:40px 0 10px}h3 span{color:var(--soft);margin-left:12px}
+a{color:inherit;text-decoration-color:var(--soft);text-underline-offset:4px}
+p{margin:0 0 20px;max-width:620px}
+.sub{color:var(--soft);margin:0 0 44px}
+/* the first photograph is soft, so it is kept small and the facts sit beside it */
+.top{display:grid;grid-template-columns:minmax(0,600px) 1fr;gap:28px;align-items:end}
+.meta{font-size:12px;line-height:20px;color:var(--soft);margin:0;max-width:none}.meta span{display:block;margin-top:10px}
+img,video{display:block;width:100%;height:auto;background:#f3f3f3}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.two img,.two video{aspect-ratio:3/4;object-fit:cover}
+.pair figure{margin-top:14px}.pair img{border:1px solid var(--rule)}
+.one{margin-top:14px}
+figure{margin:0}figcaption{font-size:12px;line-height:18px;color:var(--soft);margin-top:8px}
+/* the lines, as on the two pages of the work */
+.sheet{margin:36px 0 44px}
+.e{margin-top:16px;display:flex;align-items:flex-start;gap:16px;font-size:17px}
+.x{max-width:78%}.t{font-size:12px;line-height:18px;color:var(--soft)}
+.r{flex:1;height:1px;margin-top:13px;background:var(--rule)}
+.e.right{flex-direction:row-reverse;text-align:right}
+.g{height:30px}
+/* the two words handed on */
+.out{border-bottom:1px solid var(--ink);padding-bottom:1px}
+.typed{font-size:17px;color:var(--soft)}
+.wait{margin:30px 0 14px;text-align:center;font-size:12px;color:var(--soft)}
+ol{margin:0;padding:0;list-style:none;counter-reset:n;max-width:620px}
+ol li{counter-increment:n;display:flex;gap:18px;margin-bottom:10px}
+ol li:before{content:counter(n);color:var(--soft);flex:none;width:12px}
+table{border-collapse:collapse;margin:8px 0 0;font-size:14px}
+td,th{text-align:right;font-weight:400;padding:5px 0 5px 34px;border-bottom:1px solid var(--rule)}
+th{color:var(--soft);font-size:12px}td:first-child,th:first-child{text-align:left;padding-left:0}
+.note{font-size:12px;line-height:20px;color:var(--soft);margin-top:14px;max-width:none}
+pre{margin:0;font:12.5px/20px "Cascadia Mono",Consolas,"SF Mono",Menlo,monospace;overflow-x:auto;background:#f6f6f6;padding:20px 22px}
+pre.full{font-size:11px;line-height:17px;max-height:340px;overflow:auto;color:#444}
+#record{margin-top:24px;max-height:520px;width:max-content;max-width:100%}
+[hidden]{display:none!important}
+.print{display:none}
+@media (max-width:640px){body{padding:40px 18px 80px}h1{font-size:44px}.e{font-size:14px}.two,.top{grid-template-columns:1fr}}
+@page{size:A4;margin:16mm 15mm}
+@media print{
+ body{max-width:none;padding:0;font-size:10.5pt;line-height:17pt}
+ h2{margin:34pt 0 16pt;break-after:avoid}h3{break-after:avoid}
+ figure,.e,table,ol li,.pair{break-inside:avoid}
+ .screen{display:none}.print{display:block}
+ pre{font-size:7.6pt;line-height:11.5pt;white-space:pre-wrap;word-break:break-word;padding:10pt 12pt}
+ pre.full{font-size:6.2pt;line-height:8.6pt;max-height:none;overflow:visible;background:none;padding:0}
+ .newpage{break-before:page;margin-top:0}
+ .top{grid-template-columns:62% 1fr;gap:14pt}.meta{font-size:8pt;line-height:13pt}
+ h1{font-size:40pt}.sub{margin-bottom:18pt}
+ .stmt,.sheet,.pair figure{break-inside:avoid}
+ .sheet{margin:16pt 0 20pt}.e{margin-top:9pt;font-size:11.5pt}.wait{margin:16pt 0 8pt}
+ p{margin-bottom:10pt}ol li{margin-bottom:4pt}
+}
+</style></head><body>
+
+<h1>Bars</h1>
+<p class="sub">Two address bars finishing each other's sentences.</p>
+<div class="top"><figure class="hero"><img src="img/setup.jpg" alt="A laptop with two browser windows side by side, and a receipt printer next to it."></figure>
+<p class="meta"><span>2026</span><span>one laptop<br>two Chrome windows<br>an 80 mm receipt printer<br>a Python program</span><span>site:<br>the browser's address bar</span></p></div>
+
+<div class="stmt"><h2>statement</h2>
+<p><i>Bars</i> takes the browser's address bar as its site: a field used every day and rarely looked at, which attempts to complete each sentence before it is finished.</p>
+<p>While mapping this site, I asked two questions. What does the address bar continue to ask when I am not present? And how much of what I have left behind does it contain?</p>
+<p>The work places two address bars side by side. Each completes a line and passes its last two words to the other, and every line is printed on a receipt printer. The browser is an unmodified Chrome, signed in to my own account. No line is written or edited by me.</p>
+<p>Left to run, the bars repeatedly reach dead ends, often at "food near me" or "for sale". I do not intervene. After a few attempts, sometimes dozens, they find a way out on their own. When they cannot, they wait one minute, forget everything they have said, and take the same routes again. This behaviour was not planned. I chose to keep it.</p></div>
+
+<h2 class="newpage">how it runs</h2>
+<div class="sheet">
+<div class="typed">why cat</div>
+<div class="e left"><div class="x">why <span class="out">cat</span> <span class="out">meme</span><div class="t">02:52:14</div></div><div class="r"></div></div><div class="e right"><div class="x">cat <span class="out">meme</span> <span class="out">gif</span><div class="t">02:52:16</div></div><div class="r"></div></div><div class="e left"><div class="x">meme <span class="out">gif</span> <span class="out">maker</span><div class="t">02:52:18</div></div><div class="r"></div></div><div class="e right"><div class="x">gif maker <span class="out">from</span> <span class="out">video</span><div class="t">02:52:20</div></div><div class="r"></div></div>
+</div>
+<ol>
+<li>Someone types a few words in either bar and lets go.</li>
+<li>The bar finishes the line with its first new suggestion.</li>
+<li>The last two words go to the other bar. It finishes them, and two words come back.</li>
+<li>Every line is printed with its time. Left bar on the left, right bar on the right.</li>
+<li>Nothing new for the two words: it tries the last word alone, then a line it said before.</li>
+<li>Still nothing: it waits one minute, forgets everything it has said, and goes on.</li>
+<li>Press Enter in a bar and it follows you.</li>
+</ol>
+
+<div class="sheet">
+<div class="e left"><div class="x">ultra 3 apple watch<div class="t">03:11:28</div></div><div class="r"></div></div><div class="e right"><div class="x">watch repair near me<div class="t">03:11:32</div></div><div class="r"></div></div><div class="wait">03:11:49&nbsp;&nbsp;nothing new. one minute.</div><div class="e left"><div class="x">near me restaurants<div class="t">03:12:51</div></div><div class="r"></div></div><div class="e right"><div class="x">me restaurants near me<div class="t">03:12:53</div></div><div class="r"></div></div><div class="e left"><div class="x">near me food<div class="t">03:12:55</div></div><div class="r"></div></div>
+</div>
+
+<figure class="one screen"><video src="video/visitor.mp4" poster="img/visitor_poster.jpg" controls preload="none"></video></figure>
+
+<h2 class="newpage">what I left behind</h2>
+<p>The same two words, "how to".</p>
+<div class="pair">
+<figure><img src="img/how_to_empty.png" alt="The address bar of an empty browser completing how to as: how to be more ambitious."><figcaption>an empty browser</figcaption></figure>
+<figure style="margin-top:28px"><img src="img/how_to_account.png" alt="The address bar of my account completing how to as: how to take a screenshot on windows."><figcaption>my account</figcaption></figure>
+</div>
+
+<h2>left alone</h2>
+<table>
+<tr><th>first words</th><th>hours</th><th>lines</th><th>different lines</th><th>"near me"</th><th>forgot</th></tr>
+<tr><td><a href="records/three_hours_how_to.txt">how to</a></td><td>3</td><td>2,430</td><td>682</td><td>227</td><td>9</td></tr>
+<tr><td><a href="records/two_hours_why_cat.txt">why cat</a></td><td>2</td><td>1,585</td><td>408</td><td>210</td><td>14</td></tr>
+</table>
+<p class="note">The cat was gone after two lines.</p>
+<pre class="full screen" id="record" hidden></pre>
+<script>
+// a click on the first words of a run shows everything it said, below the table
+document.querySelectorAll('a[href^="records/"]').forEach(a=>a.addEventListener('click',async e=>{
+  e.preventDefault();const box=document.getElementById('record');
+  if(!box.hidden&&box.dataset.of===a.href){box.hidden=true;return}
+  try{const r=await fetch(a.getAttribute('href'));if(!r.ok)throw 0;box.textContent=(await r.text()).replace(/^﻿/,'');box.dataset.of=a.href;box.hidden=false;box.scrollTop=0}
+  catch(x){location.href=a.href}                       // opened as a local file: just go to the text
+}));
+</script>
+
+<h2 class="newpage">paper</h2>
+<div class="two">
+<figure class="screen"><video src="video/printing.mp4" poster="img/printing_poster.jpg" controls loop muted playsinline preload="none"></video></figure>
+<figure class="print"><img src="img/over_screen.jpg" alt=""></figure>
+<figure><img src="img/hand.jpg" alt="A hand holding the paper as it comes out of the printer."></figure>
+</div>
+<div class="two">
+<figure><img src="img/loops.jpg" alt="Paper folded over itself; the lines repeat chrome, extensions, store."></figure>
+<figure><img src="img/folds.jpg" alt="Folds of paper: gamestop near me, today's weather forecast, weather forecasting."></figure>
+</div>
+<div class="two">
+<figure><img src="img/floor.jpg" alt="Paper running from a desk down to the floor."></figure>
+<figure><img src="img/chair.jpg" alt="A pile of printed paper on a chair."></figure>
+</div>
+<figure class="one"><img src="img/roll.jpg" alt="The paper rolled up again."><figcaption>Two hours, from "why cat".</figcaption></figure>
+
+<h2 class="newpage">code</h2>
+<pre>def next_line(h, q, seen, start):
+    tries = [(q, False)]; w = q.split()
+    if len(w) &gt; 1: tries.append((w[-1] + &#x27; &#x27;, False))            # the last word alone
+    old = [e[&#x27;said&#x27;] for e in LOG[:-1]]
+    for s in random.sample(old, min(3, len(old))):               # a line said earlier
+        tries.append((&#x27; &#x27;.join(s.split()[:2]) + &#x27; &#x27;, True))
+    tries.append((start.strip() + &#x27; &#x27;, True))                    # the opening words
+    for t, gap in tries:
+        pick = turn(h, t, seen)                                  # type, arrow down, copy
+        if pick: return t, pick, gap
+
+while True:
+    typed, pick, gap = next_line(hw[i % 2], q, seen, start)
+    if not pick:
+        seen.clear(); time.sleep(60); continue                   # forget everything
+    seen.add(pick.lower()); say(win, typed, pick, gap)           # to the page and the printer
+    q = &#x27; &#x27;.join(pick.split()[-2:]) + &#x27; &#x27;; i += 1                # the last two words, the other bar</pre>
+<p class="note">bars.py, shortened. The whole program:</p>
+<h3>bars.py <span>the piece</span></h3><pre class="full"># -*- coding: utf-8 -*-
+&quot;&quot;&quot;Two address bars that autocomplete each other. Two windows, the same page under two names: URLbar1 and URLbar2.
+   python bars.py                          THE PIECE: someone types a few words in either bar and lets go;
+                                           the two bars go on until Ctrl+C in this terminal
+   python bars.py lines=200                the same, stops by itself after 200 lines
+   python bars.py hours=3                  the same, stops by itself after three hours (also minutes=20)
+   python bars.py hours=3 paper=1          three hours, but only the first hour goes to the printer
+   python bars.py start=&quot;how to &quot; hours=3 paper=1         the same without a person: the program types the first words
+   Every run writes shots/record.txt: all its lines as plain text, laid out like the paper.
+   python bars.py run 15 &quot;how to &quot;         a test without a person: fifteen lines from the given words
+   other options:  profile=empty (an empty test profile instead of the signed-in Chrome profile)
+                   blank (no lines on the pages)   slow (the earlier pace, about 7 s a line)
+                   rec (save shots/run.gif, short tests only)
+&quot;&quot;&quot;
+import sys, os, re, time, json, random, threading, subprocess, http.server, datetime, io, shutil, socket, ctypes, queue
+from ctypes import wintypes
+import ghost, printer
+from PIL import ImageGrab
+ROOT = os.path.dirname(os.path.abspath(__file__))
+NAMES = [&#x27;URLbar1&#x27;, &#x27;URLbar2&#x27;]        # left and right window: tab title, and (in small letters) the address
+PORT = 80                             # 80 keeps the address clean (name.localhost); falls back to 8770 if taken
+CHROME = r&quot;C:\Program Files\Google\Chrome\Application\chrome.exe&quot;
+PROFILE = &#x27;Default&#x27;   # profile folder of the normal Chrome: Default = the one signed in with the school account. None = an empty test profile
+LOG = []          # every line said: dict(t, win, typed, said, gap)
+STATE = dict(frames=[], rec=False, prn=None, prn_err=False, show=True, paper_until=None, paper_off=False)
+BACK = 5                          # seconds without a hand before a page someone went to gives way to the lines again
+STILL = 7                         # seconds without mouse or keyboard before the bars go on (next line 2 s later)
+# pace: seconds per typed letter (from, to), wait for the suggestions, pause after the Down key, rest after a line
+FAST = dict(letter=(0.028, 0.052), think=0.75, down=0.10, rest=0.45, keys=0.3)     # about 2.4 s a line
+SLOW = dict(letter=(0.07, 0.16), think=1.6, down=0.45, rest=0.8, keys=1.0)
+P = dict(FAST)
+PAPER = queue.Queue()             # the printer gets its lines from its own thread, so it never holds up the typing
+
+# ---------- the page + the lines it may show
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a): pass
+    def do_GET(self):
+        p = self.path.split(&#x27;?&#x27;)[0].strip(&#x27;/&#x27;)
+        if p == &#x27;log.json&#x27;:
+            body = json.dumps(dict(n=len(LOG), show=STATE[&#x27;show&#x27;], lines=LOG[-60:]), ensure_ascii=False).encode(&#x27;utf-8&#x27;)
+            ct = &#x27;application/json&#x27;
+        elif p == &#x27;&#x27;:
+            host = (self.headers.get(&#x27;Host&#x27;) or &#x27;&#x27;).split(&#x27;:&#x27;)[0].split(&#x27;.&#x27;)[0].lower()
+            i = 1 if host == NAMES[1].lower() else 0
+            body = io.open(os.path.join(ROOT, &#x27;pages&#x27;, &#x27;page.html&#x27;), encoding=&#x27;utf-8&#x27;).read().replace(&#x27;{{NAME}}&#x27;, NAMES[i]).replace(&#x27;{{SIDE}}&#x27;, (&#x27;left&#x27;, &#x27;right&#x27;)[i]).encode(&#x27;utf-8&#x27;)
+            ct = &#x27;text/html; charset=utf-8&#x27;
+        else: self.send_error(404); return
+        self.send_response(200); self.send_header(&#x27;Content-Type&#x27;, ct); self.send_header(&#x27;Cache-Control&#x27;, &#x27;no-store&#x27;)
+        self.send_header(&#x27;Content-Length&#x27;, str(len(body))); self.end_headers(); self.wfile.write(body)
+def serve():
+    global PORT
+    try: s = http.server.ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, PORT), H)
+    except OSError: PORT = 8770; s = http.server.ThreadingHTTPServer((&#x27;127.0.0.1&#x27;, PORT), H)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+def address(i): return NAMES[i].lower() + &#x27;.localhost&#x27; + (&#x27;&#x27; if PORT == 80 else &#x27;:%d&#x27; % PORT)
+
+# ---------- windows
+def chrome_windows(): return [h for h, t, c in ghost.windows() if c == &#x27;Chrome_WidgetWin_1&#x27;]
+def is_mine(h, i): return ghost.title(h).startswith(NAMES[i] + &#x27; - &#x27;)
+
+def open_windows(have=(None, None)):
+    &quot;&quot;&quot;Two browser windows on the same page; together they fill the screen, left half and right half.&quot;&quot;&quot;
+    r = wintypes.RECT(); ghost.u32.SystemParametersInfoW(0x30, 0, ctypes.byref(r), 0)       # screen minus taskbar
+    W, Hh = r.right - r.left, r.bottom - r.top; half = W // 2
+    who = [&#x27;--profile-directory=&#x27; + PROFILE] if PROFILE else [&#x27;--user-data-dir=&#x27; + os.path.join(ROOT, &#x27;profiles&#x27;, &#x27;bar&#x27;), &#x27;--no-first-run&#x27;]
+    mine = []
+    for i in range(2):
+        old = [have[i]] if have[i] and alive(have[i]) else [h for h in chrome_windows() if is_mine(h, i)]
+        if not old:
+            subprocess.Popen([CHROME] + who + [&#x27;--no-default-browser-check&#x27;, &#x27;--disable-features=Translate&#x27;, &#x27;--new-window&#x27;, &#x27;http://%s/&#x27; % address(i)])
+            for _ in range(60):
+                time.sleep(0.5); old = [h for h in chrome_windows() if is_mine(h, i)]
+                if old: break
+            else: raise SystemExit(&#x27;could not open the window &#x27; + NAMES[i])
+        mine.append(old[0])
+    for i, h in enumerate(mine):                      # 7 px = the invisible window border of Windows; hides the gap
+        ghost.u32.ShowWindow(h, 9); ghost.place(h, r.left + i * half - 7, r.top, half + 14, Hh + 7)
+    time.sleep(1.0); return mine
+
+def alive(h): return bool(ghost.u32.IsWindow(h))
+def still_there(hw):
+    &quot;&quot;&quot;A bar&#x27;s window was closed: opens it again in its place. Both closed = somebody wants to end: returns None.&quot;&quot;&quot;
+    if all(alive(h) for h in hw): return hw
+    time.sleep(4)                                     # time to close the second one too
+    if not any(alive(h) for h in hw): return None
+    note(&#x27;reopened&#x27;, window=[NAMES[i] for i, h in enumerate(hw) if not alive(h)])
+    return open_windows(hw)
+
+def shot(tag):
+    p = os.path.join(ROOT, &#x27;shots&#x27;, tag + &#x27;.png&#x27;); ImageGrab.grab().save(p); return p
+
+def frame(force=False):
+    if STATE[&#x27;rec&#x27;]:
+        W, Hh = ghost.screen(); STATE[&#x27;n&#x27;] = STATE.get(&#x27;n&#x27;, 0) + 1
+        if STATE[&#x27;n&#x27;] % 2 and not force: return
+        STATE[&#x27;frames&#x27;].append(ImageGrab.grab(bbox=(0, 0, W, Hh)).resize((960, Hh // 2)).quantize(64))
+
+# ---------- one turn in one address bar
+def turn(h, text, seen, shots=None, already=False):
+    if not ghost.focus(h): raise ghost.NotInFront()
+    if not already:                                   # already = a person has just typed these words here
+        ghost.key(&#x27;L&#x27;, &#x27;CTRL&#x27;); time.sleep(0.25 * P[&#x27;keys&#x27;])
+        for ch in text:
+            ghost.guard(h); ghost.char(ch); time.sleep(random.uniform(*P[&#x27;letter&#x27;])); frame()
+        time.sleep(P[&#x27;think&#x27;]); frame(True)
+    if shots: shot(shots + &#x27;_a_typed&#x27;)
+    pick = None
+    for n in range(6):
+        ghost.guard(h); ghost.key(&#x27;DOWN&#x27;); time.sleep(P[&#x27;down&#x27;]); frame(True)
+        ghost.clip_set(&#x27;\x00none&#x27;); ghost.key(&#x27;A&#x27;, &#x27;CTRL&#x27;); ghost.key(&#x27;C&#x27;, &#x27;CTRL&#x27;); got = &#x27;&#x27;
+        for _ in range(15):                           # the copy lands a moment later: look until it is there
+            got = ghost.clip_get() or &#x27;&#x27;
+            if not got.startswith(&#x27;\x00&#x27;): break
+            time.sleep(0.02)
+        got = got.strip()
+        if shots and n == 0: shot(shots + &#x27;_b_down&#x27;)
+        ok = got and not got.startswith(&#x27;\x00&#x27;) and got.lower() != text.strip().lower() and got.lower() not in seen \
+             and not got.startswith(&#x27;http&#x27;) and &#x27; &#x27; in got
+        print(&#x27;   down x%d -&gt; %r %s&#x27; % (n + 1, got, &#x27;&#x27; if ok else &#x27;(skip)&#x27;), flush=True)
+        if ok: pick = got; break
+    ghost.key(&#x27;END&#x27;); time.sleep(0.3 * P[&#x27;keys&#x27;]); frame(True)
+    return pick
+
+def next_line(h, q, seen, start, already=False, shots=None):
+    &quot;&quot;&quot;Types q and takes what the bar offers. When the bar has nothing new: the last word alone, then two words from
+       a line said earlier, then the opening words. Returns (typed, line, gap); gap = the chain broke before this line.&quot;&quot;&quot;
+    tries = [(q, False)]; w = q.split()
+    if len(w) &gt; 1: tries.append((w[-1] + &#x27; &#x27;, False))
+    old = [e[&#x27;said&#x27;] for e in LOG[:-1]]
+    for s in random.sample(old, min(3, len(old))): tries.append((&#x27; &#x27;.join(s.split()[:2]) + &#x27; &#x27;, True))
+    tries.append((start.strip() + &#x27; &#x27;, True))
+    for k, (t, gap) in enumerate(tries):
+        if k: print(&#x27;   nothing new, trying %r&#x27; % t, flush=True)
+        pick = turn(h, t, seen, shots=shots if k == 0 else None, already=already and k == 0)
+        if pick: return t, pick, gap
+    return q, None, False
+
+# ---------- someone presses Enter or clicks a suggestion: the page leaves
+def searched(h):
+    &quot;&quot;&quot;The words of the Google results page in window h, or &#x27;&#x27;.&quot;&quot;&quot;
+    m = re.match(r&#x27;(.+) - Google (Search|\u641c\u7d22|\u641c\u5c0b)( - |$)&#x27;, ghost.title(h)); return m.group(1).strip() if m else &#x27;&#x27;
+
+def follow(h, i):
+    &quot;&quot;&quot;Window h (bar i) has left its page. Waits until nobody has touched anything for BACK seconds, then goes back.
+       Returns the words that were searched for (&#x27;&#x27; = they went to some website: nothing to say).&quot;&quot;&quot;
+    words = &#x27;&#x27;; t0 = time.time()
+    while alive(h) and not is_mine(h, i):
+        words = searched(h) or words
+        if ghost.idle() &gt;= BACK and time.time() - t0 &gt;= BACK: break
+        time.sleep(0.2)
+    for way in (&#x27;back&#x27;, &#x27;address&#x27;):                   # a page further on or a new tab: one step back is not enough
+        if not alive(h) or is_mine(h, i): break
+        if not ghost.focus(h): raise ghost.NotInFront()
+        if way == &#x27;back&#x27;: ghost.key(&#x27;LEFT&#x27;, &#x27;ALT&#x27;)
+        else:
+            ghost.key(&#x27;L&#x27;, &#x27;CTRL&#x27;); time.sleep(0.2)
+            for ch in &#x27;http://%s/&#x27; % address(i): ghost.guard(h); ghost.char(ch)
+            ghost.key(&#x27;DELETE&#x27;); ghost.key(&#x27;ENTER&#x27;)
+        for _ in range(15):
+            time.sleep(0.2)
+            if not alive(h) or is_mine(h, i): break
+    return words
+
+# ---------- a person starts, the program takes over
+def wait_for_person(hw, quiet=3.0):
+    &quot;&quot;&quot;Empties both address bars and waits. Returns (words, True, bar) once someone has typed in either bar and then
+       left keyboard and mouse alone for `quiet` seconds: the words are still in that bar (0 left, 1 right).
+       Returns (words, False, bar) when they pressed Enter or clicked a suggestion: the words are a whole line already.
+       Returns (None, False, 0) when a window was closed.&quot;&quot;&quot;
+    def arm(w):
+        if ghost.focus(hw[w]): ghost.key(&#x27;L&#x27;, &#x27;CTRL&#x27;); ghost.key(&#x27;BACK&#x27;)
+        time.sleep(0.8)
+    arm(1); arm(0); touched = False; shots_n = 0
+    print(&#x27;waiting: type a few words in either address bar, then let go&#x27;, flush=True)
+    while True:
+        time.sleep(0.2); idle = ghost.idle()
+        if not all(alive(h) for h in hw): return None, False, 0
+        if idle &lt; 0.5: touched = True
+        if touched and ghost.front() in hw and shots_n &lt; 150: shots_n += 1; frame(True)
+        gone = next((w for w in (0, 1) if not is_mine(hw[w], w)), None)
+        if gone is not None:                          # they pressed Enter or clicked: their line is the first line
+            try: words = follow(hw[gone], gone)
+            except ghost.NotInFront: time.sleep(5); continue
+            if words: return words, False, gone
+            arm(gone); touched = False; continue
+        if not (touched and idle &gt;= quiet): continue
+        touched = False
+        if ghost.front() not in hw: continue
+        w = hw.index(ghost.front())
+        ghost.key(&#x27;DELETE&#x27;)                           # drops Chrome&#x27;s own inline completion, keeps what was typed
+        ghost.clip_set(&#x27;\x00none&#x27;); ghost.key(&#x27;A&#x27;, &#x27;CTRL&#x27;); ghost.key(&#x27;C&#x27;, &#x27;CTRL&#x27;); time.sleep(0.15)
+        got = (ghost.clip_get() or &#x27;&#x27;).strip()
+        if got and not got.startswith(&#x27;\x00&#x27;) and not got.startswith(&#x27;http&#x27;) and &#x27;.localhost&#x27; not in got: return got, True, w
+        arm(w); touched = False                       # nothing typed yet: stay in the bar they are in
+
+# ---------- records
+def archive():
+    &quot;&quot;&quot;Moves the previous run&#x27;s files into shots/run_&lt;date_time&gt;/ so a new run never overwrites them.&quot;&quot;&quot;
+    S = os.path.join(ROOT, &#x27;shots&#x27;); old = [f for f in os.listdir(S) if os.path.isfile(os.path.join(S, f))]
+    if not old: return
+    d = os.path.join(S, datetime.datetime.fromtimestamp(max(os.path.getmtime(os.path.join(S, f)) for f in old)).strftime(&#x27;run_%m%d_%H%M&#x27;))
+    os.makedirs(d, exist_ok=True)
+    for f in old: shutil.move(os.path.join(S, f), os.path.join(d, f))
+    if os.path.isfile(os.path.join(ROOT, &#x27;receipt.json&#x27;)): shutil.copy(os.path.join(ROOT, &#x27;receipt.json&#x27;), d)
+
+def note(kind, **more):
+    &quot;&quot;&quot;One line in shots/log.jsonl: everything that happens, with date and time.&quot;&quot;&quot;
+    e = dict(t=datetime.datetime.now().strftime(&#x27;%Y-%m-%d %H:%M:%S&#x27;), kind=kind, **more)
+    with io.open(os.path.join(ROOT, &#x27;shots&#x27;, &#x27;log.jsonl&#x27;), &#x27;a&#x27;, encoding=&#x27;utf-8&#x27;) as f: f.write(json.dumps(e, ensure_ascii=False) + &#x27;\n&#x27;)
+    if kind != &#x27;line&#x27;: print(&#x27;   [%s] %s&#x27; % (kind, more or &#x27;&#x27;), flush=True)
+
+def save_receipt():
+    json.dump(LOG, io.open(os.path.join(ROOT, &#x27;receipt.json&#x27;), &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;), ensure_ascii=False, indent=1)
+
+def to_paper(fn, *a):
+    if STATE[&#x27;prn&#x27;] and not STATE[&#x27;paper_off&#x27;]: PAPER.put((fn, a))
+
+def paper_worker():
+    while True:
+        fn, a = PAPER.get()
+        try: fn(*a, path=STATE[&#x27;prn&#x27;])
+        except Exception as ex:
+            if not STATE[&#x27;prn_err&#x27;]: STATE[&#x27;prn_err&#x27;] = True; note(&#x27;printer_error&#x27;, error=str(ex))
+        PAPER.task_done()
+
+def say(win, typed, said, gap):
+    t = datetime.datetime.now().strftime(&#x27;%H:%M:%S&#x27;)
+    LOG.append(dict(t=t, win=win, typed=typed, said=said, gap=gap))
+    note(&#x27;line&#x27;, win=win, typed=typed, said=said, gap=gap)
+    if len(LOG) &lt;= 200 or len(LOG) % 25 == 0: save_receipt()
+    rec = os.path.join(ROOT, &#x27;shots&#x27;, &#x27;record.txt&#x27;); new = not os.path.isfile(rec)
+    with io.open(rec, &#x27;a&#x27;, encoding=&#x27;utf-8&#x27;) as f: f.write((&#x27;\ufeff&#x27; if new else &#x27;&#x27;) + printer.text(said, win == &#x27;right&#x27;, t, gap))
+    if STATE[&#x27;paper_until&#x27;] and time.time() &gt; STATE[&#x27;paper_until&#x27;] and not STATE[&#x27;paper_off&#x27;]:
+        to_paper(printer.feed, 4); STATE[&#x27;paper_off&#x27;] = True; note(&#x27;paper_off&#x27;, lines_on_paper=len(LOG) - 1)
+    if gap: to_paper(printer.feed, 2)
+    to_paper(printer.entry, said, win == &#x27;right&#x27;, t)
+
+# ---------- the run
+def run(n, start, record=False, long=False, minutes=None, paper=None):
+    &quot;&quot;&quot;long = made to be left alone for hours: stays awake, takes its windows back, never stops by itself.&quot;&quot;&quot;
+    archive(); STATE[&#x27;prn&#x27;] = printer.find(); STATE[&#x27;rec&#x27;] = record and not long
+    STATE[&#x27;show&#x27;] = &#x27;blank&#x27; not in sys.argv
+    if STATE[&#x27;prn&#x27;]: threading.Thread(target=paper_worker, daemon=True).start()
+    hw = open_windows(); keep = ghost.clip_get(); seen = set(); q = start; already = False
+    note(&#x27;start&#x27;, start=start, printer=bool(STATE[&#x27;prn&#x27;]), profile=PROFILE or &#x27;empty test profile&#x27;, address=address(0) + &#x27; / &#x27; + address(1))
+    if long: ghost.k32.SetThreadExecutionState(0x80000003)           # keep computer and screen awake
+    t_end = None; i = 0; last_shot = time.time(); mouse = dict(pos=ghost.cursor(), t=0.0)
+    def theirs(w, words):
+        &quot;&quot;&quot;A line somebody chose in bar w: it is said like any other line, and the other bar goes on from it.&quot;&quot;&quot;
+        nonlocal q, i
+        if not LOG or LOG[-1][&#x27;said&#x27;].lower() != words.lower(): seen.add(words.lower()); say((&#x27;left&#x27;, &#x27;right&#x27;)[w], words, words, False)
+        q = &#x27; &#x27;.join(words.split()[-2:]) + &#x27; &#x27;
+        if i % 2 == w: i += 1
+    def away(): return next((w for w in (0, 1) if alive(hw[w]) and not is_mine(hw[w], w)), None)
+    try:
+        to_paper(printer.init)
+        if start is None:
+            while True:
+                q, already, w = wait_for_person(hw)
+                if q: break
+                hw = still_there(hw)                  # a window was closed while waiting
+                if hw is None: note(&#x27;closed&#x27;, by=&#x27;both windows were closed&#x27;); return
+            start = q
+            note(&#x27;person&#x27;, typed=q, enter=not already, win=(&#x27;left&#x27;, &#x27;right&#x27;)[w]); i = w
+            if not already: theirs(w, q)
+            mouse.update(pos=ghost.cursor(), t=0.0)   # they have already let go: no second wait for the mouse
+        if minutes: t_end = time.time() + minutes * 60
+        if paper: STATE[&#x27;paper_until&#x27;] = time.time() + paper * 3600
+        while (n is None or len(LOG) &lt; n) and not (t_end and time.time() &gt; t_end):
+            if long:                                  # someone moved the mouse: hands off until it has been still for STILL seconds
+                paused = False
+                while True:
+                    p = ghost.cursor()
+                    if p != mouse[&#x27;pos&#x27;]: mouse.update(pos=p, t=time.time())
+                    quiet = time.time() - mouse[&#x27;t&#x27;] &gt;= STILL and (not paused or ghost.idle() &gt;= STILL)   # a person still typing counts
+                    if quiet or away() is not None: break
+                    if not paused: paused = True; note(&#x27;paused&#x27;, why=&#x27;the mouse moved; going on after %d s without a hand&#x27; % STILL)
+                    time.sleep(0.2)
+                if time.time() - last_shot &gt; 900: last_shot = time.time(); shot(&#x27;at_&#x27; + datetime.datetime.now().strftime(&#x27;%H%M&#x27;))
+            if long:
+                hw = still_there(hw)
+                if hw is None: note(&#x27;closed&#x27;, by=&#x27;both windows were closed&#x27;); break
+                w = away()
+                if w is not None:
+                    try: words = follow(hw[w], w)
+                    except ghost.NotInFront: note(&#x27;interrupted&#x27;, front=ghost.title(ghost.front())[:60]); time.sleep(5); continue
+                    note(&#x27;followed&#x27;, win=(&#x27;left&#x27;, &#x27;right&#x27;)[w], words=words); already = False
+                    mouse.update(pos=ghost.cursor(), t=0.0)
+                    if words: theirs(w, words)
+                    continue
+            win = &#x27;left&#x27; if i % 2 == 0 else &#x27;right&#x27;; print(&#x27;%s types %r&#x27; % (win, q), flush=True)
+            try:
+                typed, pick, gap = next_line(hw[i % 2], q, seen, start, already=already, shots=(&#x27;t%02d&#x27; % i) if i &lt; 2 else None)
+            except ghost.NotInFront:
+                if not long: raise
+                already = False
+                if not all(alive(h) for h in hw): continue           # closed, not covered: no need to wait
+                note(&#x27;interrupted&#x27;, front=ghost.title(ghost.front())[:60]); time.sleep(20); continue
+            already = False
+            if not pick:
+                if not long: print(&#x27;   nothing new, stop&#x27;); break
+                note(&#x27;stuck&#x27;, typed=q); seen.clear(); time.sleep(60); continue
+            seen.add(pick.lower()); say(win, typed, pick, gap)
+            q = &#x27; &#x27;.join(pick.split()[-2:]) + &#x27; &#x27;; i += 1; time.sleep(P[&#x27;rest&#x27;]); frame(True); frame(True)
+        shot(&#x27;end&#x27;)
+    except KeyboardInterrupt: note(&#x27;stopped&#x27;, by=&#x27;terminal&#x27;)
+    except ghost.NotInFront:
+        print(&#x27;STOPPED: another window came to the front; nothing was typed elsewhere.&#x27;)
+    finally:
+        if long: ghost.k32.SetThreadExecutionState(0x80000000)
+        if keep is not None: ghost.clip_set(keep)
+        save_receipt(); note(&#x27;end&#x27;, lines=len(LOG)); to_paper(printer.feed, 4)
+        if STATE[&#x27;prn&#x27;]: PAPER.join()
+        if STATE[&#x27;frames&#x27;]:
+            f = STATE[&#x27;frames&#x27;]; f[0].save(os.path.join(ROOT, &#x27;shots&#x27;, &#x27;run.gif&#x27;), save_all=True, append_images=f[1:], duration=180, loop=0)
+
+if __name__ == &#x27;__main__&#x27;:
+    sys.stdout.reconfigure(encoding=&#x27;utf-8&#x27;); serve(); minutes = None; lines = None; paper = None; first = None
+    for a in sys.argv[1:]:
+        if a.startswith(&#x27;profile=&#x27;): PROFILE = None if a[8:] == &#x27;empty&#x27; else a[8:]
+        if a.startswith(&#x27;lines=&#x27;): lines = int(a[6:])
+        if a.startswith(&#x27;paper=&#x27;): paper = float(a[6:])
+        if a.startswith(&#x27;start=&#x27;): first = a[6:].strip() + &#x27; &#x27;
+        if a.startswith(&#x27;minutes=&#x27;): minutes = float(a[8:])
+        if a.startswith(&#x27;hours=&#x27;): minutes = float(a[6:]) * 60
+    words = [a for a in sys.argv[1:] if &#x27;=&#x27; not in a and a not in (&#x27;rec&#x27;, &#x27;blank&#x27;, &#x27;slow&#x27;)]; rec = &#x27;rec&#x27; in sys.argv
+    if &#x27;slow&#x27; in sys.argv: P.update(SLOW)
+    ghost.PACE = P[&#x27;keys&#x27;]
+    if words[:1] == [&#x27;run&#x27;]: run(int(words[1]), words[2] if len(words) &gt; 2 else &#x27;how to &#x27;, record=rec, minutes=minutes, paper=paper)
+    elif words[:1] == [&#x27;wait&#x27;]: run(int(words[1]) if len(words) &gt; 1 else 12, None, record=rec, minutes=minutes)
+    else: run(lines, first, long=True, minutes=minutes, paper=paper)</pre><h3>ghost.py <span>the hands: keys, windows, clipboard</span></h3><pre class="full"># -*- coding: utf-8 -*-
+&quot;&quot;&quot;Keyboard &#x27;ghost typist&#x27; for Chrome address bars (Windows). Only types when the target window is in front.&quot;&quot;&quot;
+import ctypes, time, sys
+from ctypes import wintypes
+u32 = ctypes.WinDLL(&#x27;user32&#x27;, use_last_error=True)
+k32 = ctypes.WinDLL(&#x27;kernel32&#x27;, use_last_error=True)
+try: ctypes.windll.shcore.SetProcessDpiAwareness(2)
+except Exception: u32.SetProcessDPIAware()
+
+ULONG_PTR = ctypes.c_size_t
+class KEYBDINPUT(ctypes.Structure):
+    _fields_ = [(&#x27;wVk&#x27;, wintypes.WORD), (&#x27;wScan&#x27;, wintypes.WORD), (&#x27;dwFlags&#x27;, wintypes.DWORD), (&#x27;time&#x27;, wintypes.DWORD), (&#x27;dwExtraInfo&#x27;, ULONG_PTR)]
+class MOUSEINPUT(ctypes.Structure):
+    _fields_ = [(&#x27;dx&#x27;, wintypes.LONG), (&#x27;dy&#x27;, wintypes.LONG), (&#x27;mouseData&#x27;, wintypes.DWORD), (&#x27;dwFlags&#x27;, wintypes.DWORD), (&#x27;time&#x27;, wintypes.DWORD), (&#x27;dwExtraInfo&#x27;, ULONG_PTR)]
+class _U(ctypes.Union):
+    _fields_ = [(&#x27;ki&#x27;, KEYBDINPUT), (&#x27;mi&#x27;, MOUSEINPUT)]
+class INPUT(ctypes.Structure):
+    _fields_ = [(&#x27;type&#x27;, wintypes.DWORD), (&#x27;u&#x27;, _U)]
+u32.SendInput.argtypes = [wintypes.UINT, ctypes.POINTER(INPUT), ctypes.c_int]
+
+VK = dict(CTRL=0x11, ALT=0x12, L=0x4C, A=0x41, C=0x43, DOWN=0x28, UP=0x26, END=0x23, ESC=0x1B, RIGHT=0x27, ENTER=0x0D, BACK=0x08, DELETE=0x2E, LEFT=0x25)
+EXT = {0x28, 0x26, 0x23, 0x27, 0x2E, 0x25}
+
+PACE = 1.0     # 1 = careful; smaller = shorter pauses between key events
+
+def _send(vk=0, scan=0, flags=0):
+    i = INPUT(type=1); i.u.ki = KEYBDINPUT(vk, scan, flags, 0, 0)
+    u32.SendInput(1, ctypes.byref(i), ctypes.sizeof(INPUT))
+
+def key(name, hold=None):
+    vk = VK[name]; ext = 1 if vk in EXT else 0
+    if hold: _send(VK[hold]); time.sleep(0.03 * PACE)
+    _send(vk, 0, ext); time.sleep(0.03 * PACE); _send(vk, 0, ext | 2)
+    if hold: time.sleep(0.03 * PACE); _send(VK[hold], 0, 2)
+    time.sleep(0.06 * PACE)
+
+def char(ch):
+    raw = ch.encode(&#x27;utf-16-le&#x27;)
+    for i in range(0, len(raw), 2):
+        unit = int.from_bytes(raw[i:i+2], &#x27;little&#x27;)
+        _send(0, unit, 4); _send(0, unit, 4 | 2)
+
+# ---- windows
+EnumProc = ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+def windows():
+    out = []
+    def cb(h, _):
+        if u32.IsWindowVisible(h):
+            n = u32.GetWindowTextLengthW(h)
+            if n:
+                b = ctypes.create_unicode_buffer(n + 1); u32.GetWindowTextW(h, b, n + 1)
+                c = ctypes.create_unicode_buffer(64); u32.GetClassNameW(h, c, 64)
+                out.append((h, b.value, c.value))
+        return True
+    u32.EnumWindows(EnumProc(cb), 0)
+    return out
+
+def find(title_starts):
+    for h, t, c in windows():
+        if c == &#x27;Chrome_WidgetWin_1&#x27; and t.startswith(title_starts): return h
+    return None
+
+def front(): return u32.GetForegroundWindow()
+def cursor():
+    p = wintypes.POINT(); u32.GetCursorPos(ctypes.byref(p)); return (p.x, p.y)
+def title(h):
+    b = ctypes.create_unicode_buffer(512); u32.GetWindowTextW(h, b, 512); return b.value
+
+class LASTINPUTINFO(ctypes.Structure):
+    _fields_ = [(&#x27;cbSize&#x27;, wintypes.UINT), (&#x27;dwTime&#x27;, wintypes.DWORD)]
+def idle():
+    &quot;&quot;&quot;Seconds since the last key press or mouse movement on this computer.&quot;&quot;&quot;
+    li = LASTINPUTINFO(); li.cbSize = ctypes.sizeof(li); u32.GetLastInputInfo(ctypes.byref(li))
+    return ((k32.GetTickCount() - li.dwTime) &amp; 0xFFFFFFFF) / 1000.0
+
+def focus(h, tries=5):
+    for _ in range(tries):
+        if front() == h: return True
+        _send(VK[&#x27;ALT&#x27;]); _send(VK[&#x27;ALT&#x27;], 0, 2)      # lets a background process take the foreground
+        u32.ShowWindow(h, 9); u32.SetForegroundWindow(h); time.sleep(0.25 * PACE)
+    return front() == h
+
+def place(h, x, y, w, hgt): u32.MoveWindow(h, x, y, w, hgt, True)
+def screen(): return u32.GetSystemMetrics(0), u32.GetSystemMetrics(1)
+
+# ---- clipboard (text only)
+u32.GetClipboardData.restype = ctypes.c_void_p
+k32.GlobalLock.restype = ctypes.c_void_p; k32.GlobalLock.argtypes = [ctypes.c_void_p]
+k32.GlobalUnlock.argtypes = [ctypes.c_void_p]
+k32.GlobalAlloc.restype = ctypes.c_void_p; k32.GlobalAlloc.argtypes = [wintypes.UINT, ctypes.c_size_t]
+u32.SetClipboardData.argtypes = [wintypes.UINT, ctypes.c_void_p]
+def clip_get():
+    for _ in range(10):
+        if u32.OpenClipboard(0): break
+        time.sleep(0.05)
+    else: return None
+    try:
+        h = u32.GetClipboardData(13)
+        if not h: return &#x27;&#x27;
+        p = k32.GlobalLock(h); s = ctypes.wstring_at(p); k32.GlobalUnlock(h); return s
+    finally: u32.CloseClipboard()
+def clip_set(s):
+    for _ in range(10):
+        if u32.OpenClipboard(0): break
+        time.sleep(0.05)
+    else: return
+    try:
+        u32.EmptyClipboard()
+        data = (s + &#x27;\0&#x27;).encode(&#x27;utf-16-le&#x27;)
+        h = k32.GlobalAlloc(0x0002, len(data)); p = k32.GlobalLock(h)
+        ctypes.memmove(p, data, len(data)); k32.GlobalUnlock(h); u32.SetClipboardData(13, h)
+    finally: u32.CloseClipboard()
+
+class NotInFront(Exception): pass
+def guard(h):
+    if front() != h: raise NotInFront()</pre><h3>printer.py <span>the paper</span></h3><pre class="full"># -*- coding: utf-8 -*-
+&quot;&quot;&quot;Sends lines to a USB receipt printer (ESC/POS, 80 mm) without a Windows printer driver: it writes straight to
+   the &#x27;USB Printing Support&#x27; device. NOT YET TRIED WITH A REAL PRINTER.
+   python printer.py                         says whether a printer is found
+   python printer.py test                    prints a short sample
+   python printer.py reprint shots/log.jsonl prints the lines of a saved run again
+   python printer.py preview shots/log.jsonl saves the same thing as a picture (paper_preview.png), no printer needed
+   python printer.py text shots/log.jsonl    saves the same thing as plain text (record.txt), laid out like the paper
+&quot;&quot;&quot;
+import sys, io, json, ctypes, winreg, unicodedata
+from ctypes import wintypes
+from PIL import Image, ImageDraw, ImageFont, ImageOps
+GUID = &#x27;{28d78fad-5a12-11d1-ae5b-0000f803a8c2}&#x27;      # USB printers
+WIDTH = 576                                           # dots across 80 mm paper
+MARGIN = 8; SIZE = 26; LEAD = 36; SMALL = 18; GAP = 20   # type size, line height, time size, space after an entry
+k32 = ctypes.WinDLL(&#x27;kernel32&#x27;, use_last_error=True)
+k32.CreateFileW.restype = wintypes.HANDLE
+k32.CreateFileW.argtypes = [wintypes.LPCWSTR, wintypes.DWORD, wintypes.DWORD, ctypes.c_void_p, wintypes.DWORD, wintypes.DWORD, wintypes.HANDLE]
+k32.WriteFile.argtypes = [wintypes.HANDLE, ctypes.c_char_p, wintypes.DWORD, ctypes.POINTER(wintypes.DWORD), ctypes.c_void_p]
+k32.CloseHandle.argtypes = [wintypes.HANDLE]
+
+def find():
+    &quot;&quot;&quot;Path of the first USB printer that is plugged in and switched on, or None.&quot;&quot;&quot;
+    try: k = winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, &#x27;SYSTEM\\CurrentControlSet\\Control\\DeviceClasses\\&#x27; + GUID)
+    except OSError: return None
+    i = 0
+    while True:
+        try: name = winreg.EnumKey(k, i)
+        except OSError: return None
+        i += 1
+        path = &#x27;\\\\?\\&#x27; + name[4:]                   # the registry key is named after the device path
+        h = k32.CreateFileW(path, 0x40000000, 3, None, 3, 0, None)
+        if h and h != wintypes.HANDLE(-1).value: k32.CloseHandle(h); return path   # it opens = it is plugged in and on
+
+def raw(data, path=None):
+    path = path or find()
+    if not path: raise OSError(&#x27;no USB receipt printer found&#x27;)
+    h = k32.CreateFileW(path, 0x40000000, 3, None, 3, 0, None)
+    if not h or h == wintypes.HANDLE(-1).value: raise ctypes.WinError(ctypes.get_last_error())
+    try:
+        n = wintypes.DWORD()
+        if not k32.WriteFile(h, data, len(data), ctypes.byref(n), None): raise ctypes.WinError(ctypes.get_last_error())
+    finally: k32.CloseHandle(h)
+
+def _font(text, size):
+    latin = all(ord(c) &lt; 0x250 for c in text)
+    return ImageFont.truetype(&#x27;C:\\Windows\\Fonts\\&#x27; + (&#x27;consola.ttf&#x27; if latin else &#x27;msyh.ttc&#x27;), size)
+
+def bitmap(text, right=False, t=None):
+    &quot;&quot;&quot;One entry as a picture: the sentence wrapped to the paper width, set to the left or to the right edge,
+       the time under it in small type. Printing pictures means any script prints and the type is ours to choose.&quot;&quot;&quot;
+    f = _font(text, SIZE); rows = []; cur = &#x27;&#x27;
+    for word in text.split():
+        s = (cur + &#x27; &#x27; + word).strip()
+        if cur and f.getlength(s) &gt; WIDTH - 2 * MARGIN: rows.append(cur); cur = word
+        else: cur = s
+    rows.append(cur)
+    im = Image.new(&#x27;L&#x27;, (WIDTH, LEAD * len(rows) + (SMALL + 8 if t else 0) + GAP), 255); d = ImageDraw.Draw(im)
+    def put(s, y, font): d.text((WIDTH - MARGIN - font.getlength(s) if right else MARGIN, y), s, font=font, fill=0)
+    for i, r in enumerate(rows): put(r, i * LEAD, f)
+    if t: put(t, len(rows) * LEAD + 2, _font(t, SMALL))
+    return im
+
+COLS = int((WIDTH - 2 * MARGIN) // ImageFont.truetype(&#x27;C:\\Windows\\Fonts\\consola.ttf&#x27;, SIZE).getlength(&#x27;M&#x27;))   # letters across the paper
+
+def _wide(s): return sum(2 if unicodedata.east_asian_width(c) in &#x27;WF&#x27; else 1 for c in s)
+
+def text(said, right=False, t=None, gap=False):
+    &quot;&quot;&quot;The same entry as plain text, as wide as the paper: for the written record of a run.&quot;&quot;&quot;
+    rows = []; cur = &#x27;&#x27;
+    for word in said.split():
+        s = (cur + &#x27; &#x27; + word).strip()
+        if cur and _wide(s) &gt; COLS: rows.append(cur); cur = word
+        else: cur = s
+    rows.append(cur)
+    if t: rows.append(t)
+    if right: rows = [&#x27; &#x27; * max(0, COLS - _wide(r)) + r for r in rows]
+    return (&#x27;\n\n&#x27; if gap else &#x27;&#x27;) + &#x27;\n&#x27;.join(rows) + &#x27;\n\n&#x27;
+
+def _send(im, path=None):
+    im = ImageOps.invert(im).convert(&#x27;1&#x27;); w, h = im.size
+    raw(b&#x27;\x1dv0\x00&#x27; + bytes([w // 8 % 256, w // 8 // 256, h % 256, h // 256]) + im.tobytes(), path)
+
+def entry(text, right=False, t=None, path=None): _send(bitmap(text, right, t), path)
+def init(path=None): raw(b&#x27;\x1b@&#x27;, path)
+def feed(n=1, path=None): raw(b&#x27;\n&#x27; * n, path)
+
+def _lines(file):
+    for row in io.open(file, encoding=&#x27;utf-8&#x27;):
+        e = json.loads(row)
+        if e.get(&#x27;kind&#x27;) == &#x27;line&#x27;: yield e
+
+if __name__ == &#x27;__main__&#x27;:
+    sys.stdout.reconfigure(encoding=&#x27;utf-8&#x27;); p = find(); a = sys.argv[1:]
+    print(&#x27;printer:&#x27;, p or &#x27;none found (plugged in by USB and switched on?)&#x27;)
+    if a[:1] == [&#x27;preview&#x27;]:
+        ims = []
+        for e in _lines(a[1]):
+            if e.get(&#x27;gap&#x27;): ims.append(Image.new(&#x27;L&#x27;, (WIDTH, 60), 255))
+            ims.append(bitmap(e[&#x27;said&#x27;], e[&#x27;win&#x27;] == &#x27;right&#x27;, e[&#x27;t&#x27;][11:]))
+        out = Image.new(&#x27;L&#x27;, (WIDTH, sum(i.height for i in ims) + 40), 255); y = 20
+        for i in ims: out.paste(i, (0, y)); y += i.height
+        out.save(&#x27;paper_preview.png&#x27;); print(&#x27;saved paper_preview.png,&#x27;, len(ims), &#x27;entries,&#x27;, round(out.height / 8), &#x27;mm of paper&#x27;)
+    if a[:1] == [&#x27;text&#x27;]:
+        with io.open(&#x27;record.txt&#x27;, &#x27;w&#x27;, encoding=&#x27;utf-8&#x27;) as f:
+            f.write(&#x27;\ufeff&#x27;); n = 0
+            for e in _lines(a[1]): f.write(text(e[&#x27;said&#x27;], e[&#x27;win&#x27;] == &#x27;right&#x27;, e[&#x27;t&#x27;][11:], e.get(&#x27;gap&#x27;))); n += 1
+        print(&#x27;saved record.txt,&#x27;, n, &#x27;lines&#x27;)
+    if p and a[:1] == [&#x27;test&#x27;]:
+        init(p); entry(&#x27;how to take a screenshot on windows&#x27;, False, &#x27;09:17:03&#x27;, p)
+        entry(&#x27;on windows 11&#x27;, True, &#x27;09:17:13&#x27;, p); entry(&#x27;emotional intelligence 中文&#x27;, False, &#x27;09:17:19&#x27;, p); feed(4, p); print(&#x27;sent a sample&#x27;)
+    if p and a[:1] == [&#x27;reprint&#x27;]:
+        n = 0; init(p)
+        for e in _lines(a[1]):
+            if e.get(&#x27;gap&#x27;): feed(2, p)
+            entry(e[&#x27;said&#x27;], e[&#x27;win&#x27;] == &#x27;right&#x27;, e[&#x27;t&#x27;][11:], p); n += 1
+        feed(4, p); print(&#x27;sent&#x27;, n, &#x27;lines&#x27;)</pre><h3>pages/page.html <span>the page under both bars</span></h3><pre class="full">&lt;!doctype html&gt;&lt;html lang=&quot;en&quot; translate=&quot;no&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;google&quot; content=&quot;notranslate&quot;&gt;&lt;title&gt;{{NAME}}&lt;/title&gt;
+&lt;style&gt;
+html,body{height:100%;margin:0;background:#fff;user-select:none;overflow:hidden}
+#p{position:absolute;left:0;right:0;bottom:0;max-height:100%;box-sizing:border-box;padding:0 0 40px 48px;overflow:hidden;
+ display:flex;flex-direction:column;justify-content:flex-end;font:17px/26px &quot;Cascadia Mono&quot;,Consolas,monospace;color:#1a1a1a}
+#p.right{padding:0 48px 40px 0}
+/* one line said: the words at the outer edge, and a faint rule from the words to the middle of the screen */
+.e{margin-top:16px;display:flex;align-items:flex-start;gap:16px}
+.x{max-width:78%;word-break:break-word}.t{font-size:12px;line-height:18px;color:#9a9a9a}
+.r{flex:1;height:1px;margin-top:13px;background:rgba(0,0,0,.16)}
+.e.right{flex-direction:row-reverse;text-align:right}
+.g{height:30px}.o{visibility:hidden}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;div id=&quot;p&quot; class=&quot;{{SIDE}}&quot;&gt;&lt;/div&gt;
+&lt;script&gt;
+// The same page under two names. Each window shows the lines said in its own bar
+// and leaves the other bar&#x27;s lines as empty space, so the two windows read as one sheet.
+const side=&#x27;{{SIDE}}&#x27;;let was=&#x27;&#x27;;const esc=s=&gt;s.replace(/[&amp;&lt;&gt;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;}[c]));
+async function tick(){try{const L=await (await fetch(&#x27;/log.json&#x27;)).json(),key=L.n+&#x27;|&#x27;+L.show;
+ if(key!==was){was=key;let h=&#x27;&#x27;;
+  if(L.show)L.lines.forEach(e=&gt;{h+=(e.gap?&#x27;&lt;div class=&quot;g&quot;&gt;&lt;/div&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;div class=&quot;e &#x27;+e.win+(e.win===side?&#x27;&#x27;:&#x27; o&#x27;)+&#x27;&quot;&gt;&lt;div class=&quot;x&quot;&gt;&#x27;+esc(e.said)+&#x27;&lt;div class=&quot;t&quot;&gt;&#x27;+e.t+&#x27;&lt;/div&gt;&lt;/div&gt;&lt;div class=&quot;r&quot;&gt;&lt;/div&gt;&lt;/div&gt;&#x27;});
+  document.getElementById(&#x27;p&#x27;).innerHTML=h;}}catch(e){}
+ setTimeout(tick,500)}tick();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;</pre>
+</body></html>

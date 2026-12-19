@@ -1,0 +1,23 @@
+<!doctype html><html lang="en" translate="no"><head><meta charset="utf-8"><meta name="google" content="notranslate"><title>{{NAME}}</title>
+<style>
+html,body{height:100%;margin:0;background:#fff;user-select:none;overflow:hidden}
+#p{position:absolute;left:0;right:0;bottom:0;max-height:100%;box-sizing:border-box;padding:0 0 40px 48px;overflow:hidden;
+ display:flex;flex-direction:column;justify-content:flex-end;font:17px/26px "Cascadia Mono",Consolas,monospace;color:#1a1a1a}
+#p.right{padding:0 48px 40px 0}
+/* one line said: the words at the outer edge, and a faint rule from the words to the middle of the screen */
+.e{margin-top:16px;display:flex;align-items:flex-start;gap:16px}
+.x{max-width:78%;word-break:break-word}.t{font-size:12px;line-height:18px;color:#9a9a9a}
+.r{flex:1;height:1px;margin-top:13px;background:rgba(0,0,0,.16)}
+.e.right{flex-direction:row-reverse;text-align:right}
+.g{height:30px}.o{visibility:hidden}
+</style></head><body><div id="p" class="{{SIDE}}"></div>
+<script>
+// The same page under two names. Each window shows the lines said in its own bar
+// and leaves the other bar's lines as empty space, so the two windows read as one sheet.
+const side='{{SIDE}}';let was='';const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+async function tick(){try{const L=await (await fetch('/log.json')).json(),key=L.n+'|'+L.show;
+ if(key!==was){was=key;let h='';
+  if(L.show)L.lines.forEach(e=>{h+=(e.gap?'<div class="g"></div>':'')+'<div class="e '+e.win+(e.win===side?'':' o')+'"><div class="x">'+esc(e.said)+'<div class="t">'+e.t+'</div></div><div class="r"></div></div>'});
+  document.getElementById('p').innerHTML=h;}}catch(e){}
+ setTimeout(tick,500)}tick();
+</script></body></html>
